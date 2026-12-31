@@ -741,6 +741,7 @@ new VehicleNames[][] = {
 };
 
 new Iterator:VehItter<MAX_VEHICLES>;
+new Iterator:GasPumpItter<200>;
 
 new Bar:HungerBar[MAX_PLAYERS];
 
