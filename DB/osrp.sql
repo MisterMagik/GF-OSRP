@@ -1,11 +1,11 @@
 -- phpMyAdmin SQL Dump
--- version 5.2.1
+-- version 5.2.3
 -- https://www.phpmyadmin.net/
 --
 -- Host: 127.0.0.1
--- Generation Time: Paź 09, 2026 at 04:08 PM
--- Wersja serwera: 10.4.32-MariaDB
--- Wersja PHP: 8.2.12
+-- Generation Time: Dec 16, 2026 at 07:06 PM
+-- Wersja serwera: 10.11.19-MariaDB
+-- Wersja PHP: 8.5.13
 
 SET SQL_MODE = "NO_AUTO_VALUE_ON_ZERO";
 START TRANSACTION;
@@ -18,7 +18,7 @@ SET time_zone = "+00:00";
 /*!40101 SET NAMES utf8mb4 */;
 
 --
--- Database: `osrp`
+-- Baza danych: `osrp`
 --
 
 -- --------------------------------------------------------
@@ -149,6 +149,54 @@ CREATE TABLE `characters` (
 -- --------------------------------------------------------
 
 --
+-- Struktura tabeli dla tabeli `corners`
+--
+
+CREATE TABLE `corners` (
+  `ID` int(11) UNSIGNED NOT NULL,
+  `OrgID` int(11) UNSIGNED DEFAULT NULL,
+  `PosX` float NOT NULL DEFAULT 0,
+  `PosY` float NOT NULL DEFAULT 0,
+  `PosZ` float NOT NULL DEFAULT 0,
+  `Created` int(11) UNSIGNED NOT NULL DEFAULT 0
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- --------------------------------------------------------
+
+--
+-- Struktura tabeli dla tabeli `gaspump`
+--
+
+CREATE TABLE `gaspump` (
+  `ID` int(11) UNSIGNED NOT NULL,
+  `stationId` int(11) UNSIGNED NOT NULL DEFAULT 0,
+  `isActive` tinyint(1) UNSIGNED NOT NULL DEFAULT 1,
+  `Pos` varchar(64) NOT NULL DEFAULT '0.0,0.0,0.0'
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- --------------------------------------------------------
+
+--
+-- Struktura tabeli dla tabeli `gasstation`
+--
+
+CREATE TABLE `gasstation` (
+  `ID` int(11) UNSIGNED NOT NULL,
+  `OwnerID` int(11) UNSIGNED NOT NULL DEFAULT 0,
+  `OwnerType` tinyint(3) UNSIGNED NOT NULL DEFAULT 0,
+  `Name` varchar(32) NOT NULL DEFAULT '',
+  `Price` int(11) UNSIGNED NOT NULL DEFAULT 0,
+  `PetrolPrice` int(11) UNSIGNED NOT NULL DEFAULT 0,
+  `DieselPrice` int(11) UNSIGNED NOT NULL DEFAULT 0,
+  `Cash` int(11) NOT NULL DEFAULT 0,
+  `Tax` int(11) UNSIGNED NOT NULL DEFAULT 0,
+  `Earn` int(11) UNSIGNED NOT NULL DEFAULT 0,
+  `Pos` varchar(64) NOT NULL DEFAULT '0.0,0.0,0.0'
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- --------------------------------------------------------
+
+--
 -- Struktura tabeli dla tabeli `items`
 --
 
@@ -169,6 +217,70 @@ CREATE TABLE `items` (
 -- --------------------------------------------------------
 
 --
+-- Struktura tabeli dla tabeli `jobstats`
+--
+
+CREATE TABLE `jobstats` (
+  `CharID` int(11) UNSIGNED NOT NULL,
+  `JobID` int(11) UNSIGNED NOT NULL,
+  `XP` int(11) UNSIGNED NOT NULL DEFAULT 0,
+  `Delivered` int(11) UNSIGNED NOT NULL DEFAULT 0,
+  `Earned` int(11) UNSIGNED NOT NULL DEFAULT 0,
+  `QuestDay` int(11) UNSIGNED NOT NULL DEFAULT 0,
+  `QuestProgress` int(11) UNSIGNED NOT NULL DEFAULT 0,
+  `QuestDone` tinyint(1) UNSIGNED NOT NULL DEFAULT 0
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- --------------------------------------------------------
+
+--
+-- Struktura tabeli dla tabeli `orgmembers`
+--
+
+CREATE TABLE `orgmembers` (
+  `CharID` int(11) UNSIGNED NOT NULL,
+  `OrgID` int(11) UNSIGNED NOT NULL,
+  `Rank` tinyint(3) UNSIGNED NOT NULL DEFAULT 1,
+  `Joined` int(11) UNSIGNED NOT NULL DEFAULT 0,
+  `InsideHQ` tinyint(1) UNSIGNED NOT NULL DEFAULT 0
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- --------------------------------------------------------
+
+--
+-- Struktura tabeli dla tabeli `orgranks`
+--
+
+CREATE TABLE `orgranks` (
+  `OrgID` int(11) UNSIGNED NOT NULL,
+  `Rank` tinyint(3) UNSIGNED NOT NULL,
+  `Name` varchar(24) NOT NULL,
+  `Perms` int(11) UNSIGNED NOT NULL DEFAULT 0
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- --------------------------------------------------------
+
+--
+-- Struktura tabeli dla tabeli `orgs`
+--
+
+CREATE TABLE `orgs` (
+  `ID` int(11) UNSIGNED NOT NULL,
+  `Name` varchar(32) NOT NULL,
+  `Color` int(11) UNSIGNED NOT NULL DEFAULT 16777215,
+  `Money` int(11) NOT NULL DEFAULT 0,
+  `Motd` varchar(96) NOT NULL DEFAULT 'Brak',
+  `HQSet` tinyint(1) UNSIGNED NOT NULL DEFAULT 0,
+  `HQX` float NOT NULL DEFAULT 0,
+  `HQY` float NOT NULL DEFAULT 0,
+  `HQZ` float NOT NULL DEFAULT 0,
+  `HQA` float NOT NULL DEFAULT 0,
+  `Created` int(11) UNSIGNED NOT NULL DEFAULT 0
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- --------------------------------------------------------
+
+--
 -- Struktura tabeli dla tabeli `plants`
 --
 
@@ -184,6 +296,49 @@ CREATE TABLE `plants` (
   `LastUpdate` int(11) NOT NULL DEFAULT 0,
   `Planted` int(11) NOT NULL DEFAULT 0
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+-- --------------------------------------------------------
+
+--
+-- Struktura tabeli dla tabeli `scrapmarket`
+--
+
+CREATE TABLE `scrapmarket` (
+  `Material` tinyint(3) UNSIGNED NOT NULL,
+  `Roll` int(11) NOT NULL DEFAULT 1000,
+  `Pressure` int(11) UNSIGNED NOT NULL DEFAULT 0,
+  `Updated` int(11) UNSIGNED NOT NULL DEFAULT 0
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- --------------------------------------------------------
+
+--
+-- Struktura tabeli dla tabeli `scrapspots`
+--
+
+CREATE TABLE `scrapspots` (
+  `ID` int(11) UNSIGNED NOT NULL,
+  `Zone` tinyint(3) UNSIGNED NOT NULL DEFAULT 0,
+  `PosX` float NOT NULL DEFAULT 0,
+  `PosY` float NOT NULL DEFAULT 0,
+  `PosZ` float NOT NULL DEFAULT 0
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- --------------------------------------------------------
+
+--
+-- Struktura tabeli dla tabeli `truckspots`
+--
+
+CREATE TABLE `truckspots` (
+  `ID` int(11) UNSIGNED NOT NULL,
+  `Type` tinyint(3) UNSIGNED NOT NULL DEFAULT 0,
+  `Model` smallint(5) UNSIGNED NOT NULL DEFAULT 0,
+  `PosX` float NOT NULL DEFAULT 0,
+  `PosY` float NOT NULL DEFAULT 0,
+  `PosZ` float NOT NULL DEFAULT 0,
+  `PosA` float NOT NULL DEFAULT 0
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- --------------------------------------------------------
 
@@ -244,10 +399,57 @@ ALTER TABLE `characters`
   ADD KEY `AID` (`AID`);
 
 --
+-- Indeksy dla tabeli `corners`
+--
+ALTER TABLE `corners`
+  ADD PRIMARY KEY (`ID`),
+  ADD KEY `idx_org` (`OrgID`);
+
+--
+-- Indeksy dla tabeli `gaspump`
+--
+ALTER TABLE `gaspump`
+  ADD PRIMARY KEY (`ID`),
+  ADD KEY `idx_station` (`stationId`);
+
+--
+-- Indeksy dla tabeli `gasstation`
+--
+ALTER TABLE `gasstation`
+  ADD PRIMARY KEY (`ID`),
+  ADD KEY `idx_owner` (`OwnerType`,`OwnerID`);
+
+--
 -- Indeksy dla tabeli `items`
 --
 ALTER TABLE `items`
   ADD PRIMARY KEY (`ID`);
+
+--
+-- Indeksy dla tabeli `jobstats`
+--
+ALTER TABLE `jobstats`
+  ADD PRIMARY KEY (`CharID`,`JobID`);
+
+--
+-- Indeksy dla tabeli `orgmembers`
+--
+ALTER TABLE `orgmembers`
+  ADD PRIMARY KEY (`CharID`),
+  ADD KEY `idx_org_rank` (`OrgID`,`Rank`);
+
+--
+-- Indeksy dla tabeli `orgranks`
+--
+ALTER TABLE `orgranks`
+  ADD PRIMARY KEY (`OrgID`,`Rank`);
+
+--
+-- Indeksy dla tabeli `orgs`
+--
+ALTER TABLE `orgs`
+  ADD PRIMARY KEY (`ID`),
+  ADD UNIQUE KEY `uq_org_name` (`Name`);
 
 --
 -- Indeksy dla tabeli `plants`
@@ -257,57 +459,113 @@ ALTER TABLE `plants`
   ADD KEY `OwnerID` (`OwnerID`);
 
 --
+-- Indeksy dla tabeli `scrapmarket`
+--
+ALTER TABLE `scrapmarket`
+  ADD PRIMARY KEY (`Material`);
+
+--
+-- Indeksy dla tabeli `scrapspots`
+--
+ALTER TABLE `scrapspots`
+  ADD PRIMARY KEY (`ID`),
+  ADD KEY `idx_zone` (`Zone`);
+
+--
+-- Indeksy dla tabeli `truckspots`
+--
+ALTER TABLE `truckspots`
+  ADD PRIMARY KEY (`ID`),
+  ADD KEY `idx_type` (`Type`);
+
+--
 -- Indeksy dla tabeli `vehicles`
 --
 ALTER TABLE `vehicles`
   ADD PRIMARY KEY (`ID`);
 
 --
--- AUTO_INCREMENT for dumped tables
+-- AUTO_INCREMENT dla zrzuconych tabel
 --
 
 --
--- AUTO_INCREMENT for table `accounts`
+-- AUTO_INCREMENT dla tabeli `accounts`
 --
 ALTER TABLE `accounts`
   MODIFY `ID` int(3) NOT NULL AUTO_INCREMENT;
 
 --
--- AUTO_INCREMENT for table `characters`
+-- AUTO_INCREMENT dla tabeli `characters`
 --
 ALTER TABLE `characters`
   MODIFY `ID` int(11) NOT NULL AUTO_INCREMENT;
 
 --
--- AUTO_INCREMENT for table `items`
+-- AUTO_INCREMENT dla tabeli `corners`
+--
+ALTER TABLE `corners`
+  MODIFY `ID` int(11) UNSIGNED NOT NULL AUTO_INCREMENT;
+
+--
+-- AUTO_INCREMENT dla tabeli `gaspump`
+--
+ALTER TABLE `gaspump`
+  MODIFY `ID` int(11) UNSIGNED NOT NULL AUTO_INCREMENT;
+
+--
+-- AUTO_INCREMENT dla tabeli `gasstation`
+--
+ALTER TABLE `gasstation`
+  MODIFY `ID` int(11) UNSIGNED NOT NULL AUTO_INCREMENT;
+
+--
+-- AUTO_INCREMENT dla tabeli `items`
 --
 ALTER TABLE `items`
   MODIFY `ID` int(5) NOT NULL AUTO_INCREMENT;
 
 --
--- AUTO_INCREMENT for table `plants`
+-- AUTO_INCREMENT dla tabeli `orgs`
+--
+ALTER TABLE `orgs`
+  MODIFY `ID` int(11) UNSIGNED NOT NULL AUTO_INCREMENT;
+
+--
+-- AUTO_INCREMENT dla tabeli `plants`
 --
 ALTER TABLE `plants`
   MODIFY `ID` int(11) NOT NULL AUTO_INCREMENT;
 
 --
--- AUTO_INCREMENT for table `vehicles`
+-- AUTO_INCREMENT dla tabeli `scrapspots`
+--
+ALTER TABLE `scrapspots`
+  MODIFY `ID` int(11) UNSIGNED NOT NULL AUTO_INCREMENT;
+
+--
+-- AUTO_INCREMENT dla tabeli `truckspots`
+--
+ALTER TABLE `truckspots`
+  MODIFY `ID` int(11) UNSIGNED NOT NULL AUTO_INCREMENT;
+
+--
+-- AUTO_INCREMENT dla tabeli `vehicles`
 --
 ALTER TABLE `vehicles`
   MODIFY `ID` int(5) NOT NULL AUTO_INCREMENT;
 
 --
--- Constraints for dumped tables
+-- Ograniczenia dla zrzutów tabel
 --
 
 --
--- Constraints for table `characters`
+-- Ograniczenia dla tabeli `characters`
 --
 ALTER TABLE `characters`
   ADD CONSTRAINT `Characters_ibfk_1` FOREIGN KEY (`AID`) REFERENCES `accounts` (`ID`);
 
 --
--- Constraints for table `plants`
+-- Ograniczenia dla tabeli `plants`
 --
 ALTER TABLE `plants`
   ADD CONSTRAINT `Trees_ibfk_1` FOREIGN KEY (`OwnerID`) REFERENCES `characters` (`ID`) ON DELETE CASCADE;
