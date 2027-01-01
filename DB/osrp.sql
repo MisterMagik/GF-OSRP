@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: 127.0.0.1
--- Generation Time: Dec 16, 2026 at 07:06 PM
+-- Generation Time: Sty 01, 2027 at 03:41 PM
 -- Wersja serwera: 10.11.19-MariaDB
 -- Wersja PHP: 8.5.13
 
@@ -41,6 +41,59 @@ CREATE TABLE `accounts` (
   `PP` int(9) NOT NULL DEFAULT 0,
   `PendingPP` int(9) NOT NULL DEFAULT 0
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+-- --------------------------------------------------------
+
+--
+-- Struktura tabeli dla tabeli `atm`
+--
+
+CREATE TABLE `atm` (
+  `ID` int(11) UNSIGNED NOT NULL,
+  `Pos` varchar(64) NOT NULL DEFAULT '0.0,0.0,0.0',
+  `Rot` float NOT NULL DEFAULT 0
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- --------------------------------------------------------
+
+--
+-- Struktura tabeli dla tabeli `atmlog`
+--
+
+CREATE TABLE `atmlog` (
+  `ID` int(11) UNSIGNED NOT NULL,
+  `CharID` int(11) NOT NULL,
+  `Type` tinyint(3) UNSIGNED NOT NULL,
+  `Amount` int(11) NOT NULL DEFAULT 0,
+  `Balance` int(11) NOT NULL DEFAULT 0,
+  `Target` varchar(24) NOT NULL DEFAULT '',
+  `Date` timestamp NOT NULL DEFAULT current_timestamp()
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- --------------------------------------------------------
+
+--
+-- Struktura tabeli dla tabeli `bank`
+--
+
+CREATE TABLE `bank` (
+  `ID` int(11) UNSIGNED NOT NULL,
+  `Name` varchar(32) NOT NULL DEFAULT '',
+  `Pos` varchar(64) NOT NULL DEFAULT '0.0,0.0,0.0'
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- --------------------------------------------------------
+
+--
+-- Struktura tabeli dla tabeli `bankaccount`
+--
+
+CREATE TABLE `bankaccount` (
+  `ID` int(11) UNSIGNED NOT NULL,
+  `CharID` int(11) NOT NULL,
+  `Number` int(11) UNSIGNED NOT NULL,
+  `Created` timestamp NOT NULL DEFAULT current_timestamp()
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- --------------------------------------------------------
 
@@ -171,7 +224,9 @@ CREATE TABLE `gaspump` (
   `ID` int(11) UNSIGNED NOT NULL,
   `stationId` int(11) UNSIGNED NOT NULL DEFAULT 0,
   `isActive` tinyint(1) UNSIGNED NOT NULL DEFAULT 1,
-  `Pos` varchar(64) NOT NULL DEFAULT '0.0,0.0,0.0'
+  `Pos` varchar(64) NOT NULL,
+  `Model` int(11) NOT NULL DEFAULT 0,
+  `Rot` float NOT NULL DEFAULT 0
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- --------------------------------------------------------
@@ -191,8 +246,71 @@ CREATE TABLE `gasstation` (
   `Cash` int(11) NOT NULL DEFAULT 0,
   `Tax` int(11) UNSIGNED NOT NULL DEFAULT 0,
   `Earn` int(11) UNSIGNED NOT NULL DEFAULT 0,
-  `Pos` varchar(64) NOT NULL DEFAULT '0.0,0.0,0.0'
+  `Pos` varchar(64) NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- --------------------------------------------------------
+
+--
+-- Struktura tabeli dla tabeli `grounditems`
+--
+
+CREATE TABLE `grounditems` (
+  `ID` int(11) NOT NULL,
+  `ItemID` int(11) NOT NULL,
+  `Qty` int(11) NOT NULL,
+  `PosX` float NOT NULL,
+  `PosY` float NOT NULL,
+  `PosZ` float NOT NULL,
+  `Interior` int(11) NOT NULL,
+  `World` int(11) NOT NULL,
+  `Dropped` int(11) NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+-- --------------------------------------------------------
+
+--
+-- Struktura tabeli dla tabeli `houseobjects`
+--
+
+CREATE TABLE `houseobjects` (
+  `ID` int(11) NOT NULL,
+  `HouseID` int(11) NOT NULL,
+  `Model` int(11) NOT NULL,
+  `X` float NOT NULL,
+  `Y` float NOT NULL,
+  `Z` float NOT NULL,
+  `RX` float NOT NULL,
+  `RY` float NOT NULL,
+  `RZ` float NOT NULL,
+  `Yard` int(11) NOT NULL DEFAULT 0
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+-- --------------------------------------------------------
+
+--
+-- Struktura tabeli dla tabeli `houses`
+--
+
+CREATE TABLE `houses` (
+  `ID` int(11) NOT NULL,
+  `OwnerID` int(11) NOT NULL DEFAULT 0,
+  `OwnerName` varchar(24) NOT NULL DEFAULT '',
+  `Price` int(11) NOT NULL,
+  `Locked` int(11) NOT NULL DEFAULT 0,
+  `InteriorType` int(11) NOT NULL DEFAULT 0,
+  `PosX` float NOT NULL,
+  `PosY` float NOT NULL,
+  `PosZ` float NOT NULL,
+  `PosA` float NOT NULL,
+  `EntInt` int(11) NOT NULL DEFAULT 0,
+  `EntWorld` int(11) NOT NULL DEFAULT 0,
+  `YardMinX` float NOT NULL DEFAULT 0,
+  `YardMinY` float NOT NULL DEFAULT 0,
+  `YardMaxX` float NOT NULL DEFAULT 0,
+  `YardMaxY` float NOT NULL DEFAULT 0,
+  `Debt` int(11) NOT NULL DEFAULT 0
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 -- --------------------------------------------------------
 
@@ -300,6 +418,31 @@ CREATE TABLE `plants` (
 -- --------------------------------------------------------
 
 --
+-- Struktura tabeli dla tabeli `playeritems`
+--
+
+CREATE TABLE `playeritems` (
+  `CharID` int(11) NOT NULL,
+  `ItemID` int(11) NOT NULL,
+  `Qty` int(11) NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+-- --------------------------------------------------------
+
+--
+-- Struktura tabeli dla tabeli `playerweapons`
+--
+
+CREATE TABLE `playerweapons` (
+  `CharID` int(11) NOT NULL,
+  `Slot` int(11) NOT NULL,
+  `ItemID` int(11) NOT NULL,
+  `Ammo` int(11) NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+-- --------------------------------------------------------
+
+--
 -- Struktura tabeli dla tabeli `scrapmarket`
 --
 
@@ -327,6 +470,27 @@ CREATE TABLE `scrapspots` (
 -- --------------------------------------------------------
 
 --
+-- Struktura tabeli dla tabeli `shops`
+--
+
+CREATE TABLE `shops` (
+  `ID` int(11) NOT NULL,
+  `Type` int(11) NOT NULL DEFAULT 0,
+  `PosX` float NOT NULL,
+  `PosY` float NOT NULL,
+  `PosZ` float NOT NULL,
+  `PosA` float NOT NULL,
+  `EntInt` int(11) NOT NULL DEFAULT 0,
+  `EntWorld` int(11) NOT NULL DEFAULT 0,
+  `NpcX` float NOT NULL DEFAULT 0,
+  `NpcY` float NOT NULL DEFAULT 0,
+  `NpcZ` float NOT NULL DEFAULT 0,
+  `NpcA` float NOT NULL DEFAULT 0
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+-- --------------------------------------------------------
+
+--
 -- Struktura tabeli dla tabeli `truckspots`
 --
 
@@ -339,6 +503,18 @@ CREATE TABLE `truckspots` (
   `PosZ` float NOT NULL DEFAULT 0,
   `PosA` float NOT NULL DEFAULT 0
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- --------------------------------------------------------
+
+--
+-- Struktura tabeli dla tabeli `vehicleitems`
+--
+
+CREATE TABLE `vehicleitems` (
+  `VehID` int(11) NOT NULL,
+  `ItemID` int(11) NOT NULL,
+  `Qty` int(11) NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 -- --------------------------------------------------------
 
@@ -392,6 +568,33 @@ ALTER TABLE `accounts`
   ADD PRIMARY KEY (`ID`);
 
 --
+-- Indeksy dla tabeli `atm`
+--
+ALTER TABLE `atm`
+  ADD PRIMARY KEY (`ID`);
+
+--
+-- Indeksy dla tabeli `atmlog`
+--
+ALTER TABLE `atmlog`
+  ADD PRIMARY KEY (`ID`),
+  ADD KEY `idx_char` (`CharID`,`ID`);
+
+--
+-- Indeksy dla tabeli `bank`
+--
+ALTER TABLE `bank`
+  ADD PRIMARY KEY (`ID`);
+
+--
+-- Indeksy dla tabeli `bankaccount`
+--
+ALTER TABLE `bankaccount`
+  ADD PRIMARY KEY (`ID`),
+  ADD UNIQUE KEY `uq_char` (`CharID`),
+  ADD UNIQUE KEY `uq_number` (`Number`);
+
+--
 -- Indeksy dla tabeli `characters`
 --
 ALTER TABLE `characters`
@@ -418,6 +621,24 @@ ALTER TABLE `gaspump`
 ALTER TABLE `gasstation`
   ADD PRIMARY KEY (`ID`),
   ADD KEY `idx_owner` (`OwnerType`,`OwnerID`);
+
+--
+-- Indeksy dla tabeli `grounditems`
+--
+ALTER TABLE `grounditems`
+  ADD PRIMARY KEY (`ID`);
+
+--
+-- Indeksy dla tabeli `houseobjects`
+--
+ALTER TABLE `houseobjects`
+  ADD PRIMARY KEY (`ID`);
+
+--
+-- Indeksy dla tabeli `houses`
+--
+ALTER TABLE `houses`
+  ADD PRIMARY KEY (`ID`);
 
 --
 -- Indeksy dla tabeli `items`
@@ -459,6 +680,18 @@ ALTER TABLE `plants`
   ADD KEY `OwnerID` (`OwnerID`);
 
 --
+-- Indeksy dla tabeli `playeritems`
+--
+ALTER TABLE `playeritems`
+  ADD PRIMARY KEY (`CharID`,`ItemID`);
+
+--
+-- Indeksy dla tabeli `playerweapons`
+--
+ALTER TABLE `playerweapons`
+  ADD PRIMARY KEY (`CharID`,`Slot`);
+
+--
 -- Indeksy dla tabeli `scrapmarket`
 --
 ALTER TABLE `scrapmarket`
@@ -472,11 +705,23 @@ ALTER TABLE `scrapspots`
   ADD KEY `idx_zone` (`Zone`);
 
 --
+-- Indeksy dla tabeli `shops`
+--
+ALTER TABLE `shops`
+  ADD PRIMARY KEY (`ID`);
+
+--
 -- Indeksy dla tabeli `truckspots`
 --
 ALTER TABLE `truckspots`
   ADD PRIMARY KEY (`ID`),
   ADD KEY `idx_type` (`Type`);
+
+--
+-- Indeksy dla tabeli `vehicleitems`
+--
+ALTER TABLE `vehicleitems`
+  ADD PRIMARY KEY (`VehID`,`ItemID`);
 
 --
 -- Indeksy dla tabeli `vehicles`
@@ -493,6 +738,30 @@ ALTER TABLE `vehicles`
 --
 ALTER TABLE `accounts`
   MODIFY `ID` int(3) NOT NULL AUTO_INCREMENT;
+
+--
+-- AUTO_INCREMENT dla tabeli `atm`
+--
+ALTER TABLE `atm`
+  MODIFY `ID` int(11) UNSIGNED NOT NULL AUTO_INCREMENT;
+
+--
+-- AUTO_INCREMENT dla tabeli `atmlog`
+--
+ALTER TABLE `atmlog`
+  MODIFY `ID` int(11) UNSIGNED NOT NULL AUTO_INCREMENT;
+
+--
+-- AUTO_INCREMENT dla tabeli `bank`
+--
+ALTER TABLE `bank`
+  MODIFY `ID` int(11) UNSIGNED NOT NULL AUTO_INCREMENT;
+
+--
+-- AUTO_INCREMENT dla tabeli `bankaccount`
+--
+ALTER TABLE `bankaccount`
+  MODIFY `ID` int(11) UNSIGNED NOT NULL AUTO_INCREMENT;
 
 --
 -- AUTO_INCREMENT dla tabeli `characters`
@@ -519,6 +788,24 @@ ALTER TABLE `gasstation`
   MODIFY `ID` int(11) UNSIGNED NOT NULL AUTO_INCREMENT;
 
 --
+-- AUTO_INCREMENT dla tabeli `grounditems`
+--
+ALTER TABLE `grounditems`
+  MODIFY `ID` int(11) NOT NULL AUTO_INCREMENT;
+
+--
+-- AUTO_INCREMENT dla tabeli `houseobjects`
+--
+ALTER TABLE `houseobjects`
+  MODIFY `ID` int(11) NOT NULL AUTO_INCREMENT;
+
+--
+-- AUTO_INCREMENT dla tabeli `houses`
+--
+ALTER TABLE `houses`
+  MODIFY `ID` int(11) NOT NULL AUTO_INCREMENT;
+
+--
 -- AUTO_INCREMENT dla tabeli `items`
 --
 ALTER TABLE `items`
@@ -543,6 +830,12 @@ ALTER TABLE `scrapspots`
   MODIFY `ID` int(11) UNSIGNED NOT NULL AUTO_INCREMENT;
 
 --
+-- AUTO_INCREMENT dla tabeli `shops`
+--
+ALTER TABLE `shops`
+  MODIFY `ID` int(11) NOT NULL AUTO_INCREMENT;
+
+--
 -- AUTO_INCREMENT dla tabeli `truckspots`
 --
 ALTER TABLE `truckspots`
@@ -557,6 +850,18 @@ ALTER TABLE `vehicles`
 --
 -- Ograniczenia dla zrzutów tabel
 --
+
+--
+-- Ograniczenia dla tabeli `atmlog`
+--
+ALTER TABLE `atmlog`
+  ADD CONSTRAINT `atmlog_ibfk_1` FOREIGN KEY (`CharID`) REFERENCES `characters` (`ID`) ON DELETE CASCADE;
+
+--
+-- Ograniczenia dla tabeli `bankaccount`
+--
+ALTER TABLE `bankaccount`
+  ADD CONSTRAINT `bankaccount_ibfk_1` FOREIGN KEY (`CharID`) REFERENCES `characters` (`ID`) ON DELETE CASCADE;
 
 --
 -- Ograniczenia dla tabeli `characters`
