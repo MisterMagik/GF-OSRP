@@ -1,11 +1,11 @@
 /*
 	Project: GodFather
-	Author: MisterMagik, steeZ
+	Author: steeZ
 	File name: vehicle.inc
 	Date: 12.03.2026
 	Modified: 12.03.2026
 	Desc: Vehicle system.
-	
+
 	Wszystko z pojazdami.
 */
 
@@ -13,7 +13,7 @@ stock InitVehicleData() {
 	printf("[POJAZD] Zaczynam ladowac pojazdy...");
 
 	new id;
-	new colorStr[16], posStr[32], windowStr[16], componentStr[82];
+	new colorStr[16], posStr[64], windowStr[16], componentStr[82];
 
 	queryStr[0] = EOS;
 	format(queryStr, sizeof(queryStr), "SELECT `ID`, `OwnerID`, `OwnerType`, `BizID`, `AccessID`, `RentID`, `ModelID`, `EngineType`, `Color`, `Pos`, `Fuel`, `Locked`, `Engine`, `EngineHp`, `Spawned`, `LightsOn`, `Window`, `Accessories`, `Panels`, `Doors`, `Lights`, `Tires`, `Vw`, `Int`, `Paintjob`, `Nitro`, `Components`, `Repair`, `Mileage`, `Block`, `Plate`, `Desc` FROM `Vehicles`");
@@ -25,7 +25,7 @@ stock InitVehicleData() {
 		while(mysql_fetch_row(queryStr, "|")) {
 			id++;
 
-			sscanf(queryStr, "p<|>iiiis[32]iiis[8]s[64]fiifiis[16]iiiiiiiifs[82]ffis[32]s[128]",
+			sscanf(queryStr, "p<|>iiiis[32]iiis[16]s[64]fiifiis[16]iiiiiiiifs[82]ffis[32]s[128]",
 				VehicleInfo[id][vID],
 				VehicleInfo[id][vOwnerID],
 				VehicleInfo[id][vOwnerType],
@@ -371,6 +371,16 @@ stock SaveVehicleData(vehicleid, option) {
 		strcat(queryStr, QueryTmp);
 	}
 
+	if(option & VEHICLE_SAVE_TEXT) {
+		format(QueryTmp, sizeof(QueryTmp), "`Plate` = '%s', `Desc` = '%s'", VehicleInfo[vehicleid][vPlate], VehicleInfo[vehicleid][vDesc]);
+
+		if(Fields++) {
+			strcat(queryStr, ", ");
+		}
+
+		strcat(queryStr, QueryTmp);
+	}
+
 	if(!Fields) {
 		return 1;
 	}
@@ -379,6 +389,14 @@ stock SaveVehicleData(vehicleid, option) {
 	strcat(queryStr, QueryTmp);
 	mysql_query(queryStr);
 	return 1;
+}
+
+stock SaveVehicleAllData() {
+	foreach(new v : VehItter) {
+		if(VehicleInfo[v][vSpawned]) {
+			SaveVehicleData(v, VEHICLE_SAVE_ALL);
+		}
+	}
 }
 
 stock SpawnVehicle(vehicleid) {
@@ -394,17 +412,16 @@ stock SpawnVehicle(vehicleid) {
 
 	if(!strcmp(VehicleInfo[vehicleid][vDesc], "Brak", true)) {
 		format(VehicleInfo[vehicleid][vDesc], 128, " ");
-	} else {
-		VehicleInfo[vehicleid][v3DDesc] = CreateDynamic3DTextLabel(VehicleInfo[vehicleid][vDesc], COLOR_WHITE, 0.0, 0.0, 0.1, 20.0, INVALID_PLAYER_ID, vehicleid, 0, 0, 0, -1, 20.0, -1, 0);
 	}
 
 	VehicleInfo[vehicleid][v3DDesc] = CreateDynamic3DTextLabel(VehicleInfo[vehicleid][vDesc], COLOR_WHITE, 0.0, 0.0, 0.1, 20.0, INVALID_PLAYER_ID, vehicleid, 0, 0, 0, -1, 20.0, -1, 0);
-	if(strcmp(VehicleInfo[vehicleid][vPlate], "Brak") == 0) {
- 		SetVehicleNumberPlate(vehicleid, " ");
-	} else {
 
-		SetVehicleNumberPlate(vehicleid, VehicleInfo[vehicleid][vPlate]);
+	if(!strcmp(VehicleInfo[vehicleid][vPlate], "Brak", true)) {
+ 		format(VehicleInfo[vehicleid][vPlate], 32, " ");
 	}
+
+	SetVehicleNumberPlate(vehicleid, VehicleInfo[vehicleid][vPlate]);
+
 	if(IsABicycle(VehicleInfo[vehicleid][vModelID])) {
 		SetVehicleParamsEx(vehicleid, 1, 0, 0, 0, 0, 0, 0);
 	} else {
@@ -414,6 +431,8 @@ stock SpawnVehicle(vehicleid) {
 		SetVehicleParamsEx(vehicleid, VehicleInfo[vehicleid][vEngine], VehicleInfo[vehicleid][vLightsOn], Alarm, VehicleInfo[vehicleid][vLocked], Bonnet, Boot, Objective);
 	}
 
+	// Kolor, HP i paintjob s¹ ustawiane w callbackach, tutaj nie dzia³a!
+	//
 	SetVehicleVirtualWorld(vehicleid, VehicleInfo[vehicleid][vVw]);
 	LinkVehicleToInterior(vehicleid, VehicleInfo[vehicleid][vInt]);
 
@@ -499,6 +518,14 @@ Callback VehicleEngineStarting(vehicleid) {
 		return 1;
 	}
 
+	if(VehicleInfo[vehicleid][vEngineHp] <= 300.0) {
+		return SendClientMessage(driverid, COLOR_YELLOW, "Ten pojazd jest zepsuty, nie mo na go uruchomi . Aby go naprawi  musisz wezwa  mechanika.");
+	}
+
+	if(VehicleInfo[vehicleid][vFuel] <= 0.0) {
+		return SendClientMessage(driverid, COLOR_YELLOW, "Nie mo¿esz odpaliæ silnika, poniewa¿ nie ma paliwa w tym pojeŸdzie.");
+	}
+
 	if(IsABike(vehicleid)) {
 		ApplyAnimation(driverid, "CARRY", "crry_prtial", 4.0, 0, 0, 0, 0, 0, 0);
 	} else {
@@ -514,20 +541,12 @@ Callback VehicleEngineStarting(vehicleid) {
 
 		GetVehicleParamsEx(vehicleid, Engine, Lights, Alarm, Doors, Bonnet, Boot, Objective);
 		SetVehicleParamsEx(vehicleid, VehicleInfo[vehicleid][vEngine], Lights, Alarm, Doors, Bonnet, Boot, Objective);
-		return SendClientMessage(driverid, COLOR_YELLOW, "Wy  czy e  silnik.");
-	}
-
-	if(VehicleInfo[vehicleid][vEngineHp] <= 300.0) {
-		return SendClientMessage(driverid, COLOR_YELLOW, "Ten pojazd jest zepsuty, nie mo na go uruchomi . Aby go naprawi  musisz wezwa  mechanika.");
-	}
-
-	if(VehicleInfo[vehicleid][vFuel] <= 0.0) {
-		return SendClientMessage(driverid, COLOR_YELLOW, "Nie mo esz odpali  silnika, poniewa  nie ma paliwa w tym poje dzie.");
+		return SendClientMessage(driverid, COLOR_YELLOW, "Wy³¹czy³eœ silnik.");
 	}
 
 	VehAnim[driverid] = true;
 
-	SendClientMessage(driverid, COLOR_YELLOW, "Pr bujesz odpali  silnik...");
+	SendClientMessage(driverid, COLOR_YELLOW, "Próbujesz odpaliæ silnik...");
 	SetTimerEx("VehicleEngineOn", 2500, false, "i", vehicleid);
 	return 1;
 }
@@ -547,7 +566,7 @@ Callback VehicleEngineOn(vehicleid) {
 	VehAnim[driverid] = false;
 
 	if((VehicleInfo[vehicleid][vEngineHp] > 300.0 && VehicleInfo[vehicleid][vEngineHp] < 600.0) && (rand == 0 || rand == 2 || rand == 4)) {
-		SendClientMessage(driverid, COLOR_YELLOW, "Nie uda o si  odpali  silnika.");
+		SendClientMessage(driverid, COLOR_YELLOW, "Nie uda³o siê odpaliæ silnika.");
 	} else if((VehicleInfo[vehicleid][vEngineHp] > 600.0) || (VehicleInfo[vehicleid][vEngineHp] < 600.0 && (rand == 1 || rand == 3))) {
 		new engine, lights, alarm, doors, bonnet, boot, objective;
 
@@ -556,7 +575,7 @@ Callback VehicleEngineOn(vehicleid) {
 		GetVehicleParamsEx(vehicleid, engine, lights, alarm, doors, bonnet, boot, objective);
 		SetVehicleParamsEx(vehicleid, VehicleInfo[vehicleid][vEngine], lights, alarm, doors, bonnet, boot, objective);
 
-		SendClientMessage(driverid, COLOR_YELLOW, "Odpali e  silnik.");
+		SendClientMessage(driverid, COLOR_YELLOW, "Odpali³eœ silnik.");
 	}
 	return 1;
 }
@@ -663,19 +682,19 @@ stock GetVehicleEngineTypeName(vehicleid) {
 	new Name[32];
 
 	switch(VehicleInfo[vehicleid][vEngineType]) {
-		case -1: {
+		case VEHICLE_ENGINE_NONE: {
 			Name = "Brak";
 		}
-		case 0: {
+		case VEHICLE_ENGINE_PETROL: {
 			Name = "Benzyna";
 		}
-		case 1: {
+		case VEHICLE_ENGINE_DIESEL: {
 			Name = "Olej napedowy";
 		}
-		case 2: {
+		case VEHICLE_ENGINE_ELECTRIC: {
 			Name = "Bateria";
 		}
-		case 3: {
+		case VEHICLE_ENGINE_AVIATION: {
 			Name = "Paliwo lotnicze";
 		}
 	}
@@ -756,12 +775,4 @@ stock GenerateNewNumberPlate(vehicleid)
 	mysql_query(queryStr);
 	return platewithoutformatcolor;
 	
-}
-
-stock RespawnVehicle(vehicleid) {
-	VehicleInfo[vehicleid][vSpawned] = false;
-	UnSpawnVehicle(vehicleid);
-	VehicleInfo[vehicleid][vSpawned] = true;
-	SpawnVehicle(vehicleid);
-	return 1;
 }
