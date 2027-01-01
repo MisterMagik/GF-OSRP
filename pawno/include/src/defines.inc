@@ -39,15 +39,15 @@
 
 #define MYSQL_HOST "localhost"
 #define MYSQL_USER "osrp"
-#define MYSQL_PASSWORD "1234"
-#define MYSQL_DB "gf"
+#define MYSQL_PASSWORD "osrp"
+#define MYSQL_DB "osrp"
 
 #else
 
 #define MYSQL_HOST "localhost"
 #define MYSQL_USER "osrp"
-#define MYSQL_PASSWORD "1234"
-#define MYSQL_DB "gf"
+#define MYSQL_PASSWORD "osrp"
+#define MYSQL_DB "osrp"
 #endif
 
 #define SERVER_NAME "Old School Role Play"
@@ -219,8 +219,7 @@
 #define VEHICLE_ENGINE_PETROL 0
 #define VEHICLE_ENGINE_DIESEL 1
 #define VEHICLE_ENGINE_ELECTRIC 2
-#define VEHICLE_ENGINE_AVIATION 3
-#define VEHICLE_ENGINE_BICYCLE 4
+#define VEHICLE_ENGINE_BIKE 3
 
 #define VEHICLE_WINDOW_NON_STATE -1
 #define VEHICLE_WINDOW_OPENED 0

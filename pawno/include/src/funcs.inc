@@ -2751,6 +2751,7 @@ stock PayDay() {
 				PlayerInfo[i][pExp]++;
 				PlayerPlayMusic(i);
 				PlayerInfo[i][pAccount] = account+interest;
+				Dom_Czynsz(i);
 
 				SendClientMessage(i, COLOR_WHITE, "|__________ {E6BA43}Bilans Banku {FFFFFF}___________|");
 				format(string, sizeof(string), "  {6495ED}Wyp ata:{DCDCDC} $%d (-$%d)  {6495ED}Podatek:{DCDCDC} %d%", checks, TaxValue, tmpintrate);
@@ -3536,6 +3537,8 @@ stock SendAdminMessage(color, const string[])
 	}
 }
 
+forward StopMusic();
+
 stock PlayerPlayMusic(playerid)
 {
 	if(IsPlayerConnected(playerid))
@@ -3545,7 +3548,7 @@ stock PlayerPlayMusic(playerid)
 	}
 }
 
-stock StopMusic()
+public StopMusic()
 {
 	for(new i = 0; i < MAX_PLAYERS; i++)
 	{

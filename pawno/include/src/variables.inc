@@ -29,8 +29,8 @@ new bool:pBushZone[MAX_PLAYERS];
 
 // Item:
 new const ItemCategoryNames[MAX_ITEM_TYPES][] = {
-	"", "Broñ i amunicja", "Produkty spo¿ywcze", "U¿ywki", "Elektronika",
-	"Akcesoria", "Narzêdzia", "£owiectwo", "Sadzonki", "Inne"
+	"", "BroÃ± i amunicja", "Produkty spoÂ¿ywcze", "UÂ¿ywki", "Elektronika",
+	"Akcesoria", "NarzÃªdzia", "Â£owiectwo", "Sadzonki", "Inne"
 };
 
 new const ItemCategoryColors[MAX_ITEM_TYPES][] = {
@@ -300,11 +300,11 @@ stock FishNames[22][20] = {
 {"Pike"},
 {"Sail Fish"},
 {"Garbage"},
-{"Tuñczyk"},
+{"TuÃ±czyk"},
 {"Eel"},
 {"Delfin"},
 {"Rekin"},
-{"Zó³w"},
+{"ZÃ³Â³w"},
 {"Catfish"},
 {"Money Bag"},
 {"Swordfish"}
@@ -758,7 +758,7 @@ new VehicleNames[][] = {
 };
 
 new Iterator:VehItter<MAX_VEHICLES>;
-new Iterator:ItemItter<MAX_ITEMS>;
+new Iterator:GasPumpItter<200>;
 
 new Bar:HungerBar[MAX_PLAYERS];
 
